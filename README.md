@@ -1,111 +1,159 @@
-# EXP-6--Shift-Register
-# Design and Verification of a 4-bit Serial-In Parallel-Out (SIPO) Shift Register
+
+# EXP-6-Shift-Register
+
+## EXPERIMENT 6
+### DESIGN AND VERIFICATION OF A 4-BIT SERIAL-IN PARALLEL-OUT (SIPO) SHIFT REGISTER
+
 ## Aim
 
-To design and verify a 4-bit Serial-In Parallel-Out (SIPO) Shift Register using Verilog HDL, and to observe its behaviour using a testbench and VCD waveform.
+To implement a 4-bit Serial-In Parallel-Out shift register using Verilog HDL and study its operation through simulation and waveform verification.
 
-## Theory / Synopsis
+## Theory / Overview
 
-A shift register is a group of flip-flops connected in cascade, sharing a common clock, in which data is shifted from one flip-flop to the next on every active clock edge. In a Serial-In Parallel-Out (SIPO) shift register, one bit of data (sin) is fed in serially at every clock edge, and after several clock pulses the accumulated bits are available simultaneously at the parallel output Q[3:0].
+A shift register is a sequential digital circuit consisting of multiple flip-flops connected together. It is used to store and transfer binary data from one stage to another with the help of a common clock signal.
 
-Each clock pulse shifts the existing contents one position (here, left) and inserts the new serial input bit into the vacated (LSB) position. The bit that was in the most significant position is shifted out and discarded (or may be taken as the serial output, sout). An active-high asynchronous reset clears the register to all zeros.
+In a Serial-In Parallel-Out (SIPO) shift register, data enters the circuit one bit at a time through a serial input. After successive clock pulses, the stored bits become available together through the parallel output.
+
+In this experiment, a 4-bit register is designed to perform a left-shift operation. At every rising edge of the clock, the existing bits move one position towards the MSB, while the newly received serial bit is inserted into the LSB position.
+
+The most significant bit is available at the serial output. An active-HIGH asynchronous reset is also included to clear all four register bits to zero.
 
 ## Functional Description
-On every rising edge of clk:
 
-if (rst) Q <= 4'b0000;
+The register performs the following operations:
 
-else Q <= {Q[2:0], sin};   // shift left, sin enters at LSB
+**On every rising edge of the clock:**
 
-Serial output: sout = Q[3]   (the bit about to be shifted out)
+- If reset is HIGH, all register bits are cleared.
+- If reset is LOW, the register shifts left by one position.
+- The incoming serial bit is stored in Q[0].
+- The previous MSB is available through the serial output.
+
+**Shift Operation:**
+
+```verilog
+Q <= {Q[2:0], sin};
+```
+
+**Serial Output:**
+
+```verilog
+sout = Q[3];
+```
+
+## Files Used
+
+| File Name | Description |
+|---|---|
+| shift_reg.v | Contains the 4-bit SIPO shift register design |
+| tb.v | Generates clock and serial input test sequences |
+| shift_reg.vcd | Stores the simulation waveform data |
 
 ## Design / RTL Program
 
-Testbench Program
-
-
-
+## Testbench Program
 
 ## Operation / Truth Table
 
-Register contents after each active clock edge (sin sequence = 1, 0, 1, 1)
-<img width="406" height="181" alt="image" src="https://github.com/user-attachments/assets/7a5c1c67-a5d5-4160-938b-3647f8630dd7" />
+The following example demonstrates how the register contents change when the serial input sequence is 1, 0, 1, 1.
+
+<img width="406" height="181" alt="SIPO Operation Table" src="https://github.com/user-attachments/assets/7a5c1c67-a5d5-4160-938b-3647f8630dd7" />
+
+The register stores each incoming bit and shifts the previously stored bits towards the most significant position.
 
 ## Simulation Procedure
 
-STEP 1 – Open Terminal
-Open a terminal in the experiment folder.
+### STEP 1 – Open Terminal
 
-STEP 2 – Load Synopsys Environment
+Launch the Linux terminal and navigate to the folder containing the Verilog files.
+
+### STEP 2 – Initialize Synopsys Environment
+
+Execute the following command:
+
+```bash
 source /synopsys/start.sh
+```
 
-STEP 3 – Compile Using VCS
+This prepares the environment required for simulation.
+
+### STEP 3 – Compile the Verilog Files
+
+Use the VCS compiler:
+
+```bash
 vcs shift_reg.v tb.v -full64
-If compilation is successful, VCS generates the simulation executable:
-simv
+```
 
-STEP 4 – Run Simulation
+After successful compilation, the executable file `simv` will be generated.
+
+### STEP 4 – Execute Simulation
+
+Run the compiled simulation:
+
+```bash
 ./simv
-The terminal displays the reset, clock, serial input and the resulting parallel output Q and serial output sout at every change (via $monitor). A VCD waveform file is also generated:
-shift_reg.vcd
+```
 
-STEP 5 – Open DVE
-dve -full64
-Other option:
+The terminal displays the reset condition, clock state, serial input, parallel register output Q and serial output sout.
+
+The simulation waveform is saved in:
+
+`shift_reg.vcd`
+
+### STEP 5 – Open DVE
+
+Launch the waveform viewer using:
+
+```bash
 dve -full64 &
-A DVE environment will open.
+```
+
+The Synopsys DVE graphical interface will open.
 
 ## DVE Waveform Verification
-In DVE:
-●	Open the testbench hierarchy.
 
-●	Locate the signals: clk, rst, sin, Q[3:0], sout.
+Carry out the following checks in DVE:
 
-●	Add the signals to the waveform window.
+1. Expand the testbench hierarchy.
+2. Identify the signals clk, rst, sin, Q[3:0] and sout.
+3. Add the required signals to the waveform window.
+4. Run the simulation and examine the waveform transitions.
+5. Verify that the register shifts its contents left at every rising clock edge when reset is inactive.
+6. Check that the new serial input bit enters the least significant position Q[0].
+7. Confirm that sout represents the most significant register bit Q[3].
+8. Activate reset and ensure that all register bits become zero immediately, irrespective of the clock.
 
-●	Run / inspect the waveform.
-
-●	Verify that on every rising edge of clk (with rst = 0), Q shifts left by one bit and sin enters at Q[0].
-
-●	Verify that sout always equals Q[3], the bit that is about to be shifted out.
-
-●	Confirm that Q resets to 4'b0000 immediately whenever rst = 1, independent of clk.
-
-The waveform should agree with the operation table.
+Compare the waveform with the expected register operation table.
 
 ## Expected Result
 
-The 4-bit SIPO Shift Register was realized using Verilog HDL, with the characteristic behaviour:
+The 4-bit SIPO shift register is implemented using Verilog HDL with the following shifting operation:
 
-Q(next) = {Q[2:0], sin}
+**Q(next) = {Q[2:0], sin}**
 
-The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected operation table.
+The circuit should correctly receive serial data and make the accumulated data available through its parallel outputs. Its operation is verified using Synopsys VCS simulation and DVE waveform analysis.
 
-## Output
-
-
+## OUTPUT
 
 ## Viva-Voce Questions
 
-●	What is a shift register, and what are its four basic types (SISO, SIPO, PISO, PIPO)?
-
-●	How does a SIPO shift register differ from a PISO shift register?
-
-●	How many clock pulses are required to fully load a 4-bit SIPO shift register with serial data?
-
-●	How would you modify the design to shift right instead of left?
-
-●	How would you convert this SIPO register into a Serial-In Serial-Out (SISO) register?
-
-●	What is the purpose of the asynchronous reset in this design?
-
-●	Why is a VCD file generated, and what does $dumpvars(0, tb) do?
-
-●	How can a shift register be used to implement a ring counter or Johnson counter?
-
-●	What is the difference between a shift register built from D flip-flops versus one described behaviourally in Verilog, in terms of simulation versus synthesis?
+1. Why are multiple flip-flops connected together in a shift register?
+2. What is the role of the common clock in a shift register?
+3. What does the term serial data transmission mean?
+4. Why is the parallel output useful in a SIPO circuit?
+5. What is the function of the least significant bit in this design?
+6. What happens to the previous contents of the MSB during a shift operation?
+7. What is the difference between a register and a counter?
+8. How does the number of flip-flops determine the storage capacity of a shift register?
+9. What is meant by data propagation in sequential circuits?
+10. Why is an asynchronous reset preferred for clearing the register immediately?
+11. What happens if the serial input remains LOW for several clock cycles?
+12. What is the purpose of non-blocking assignment (`<=`) in sequential Verilog code?
+13. How is parallel data obtained from serial input in a SIPO circuit?
+14. Mention two practical applications of shift registers.
 
 ## Result
 
-Thus, the 4-bit Serial-In Parallel-Out Shift Register was designed, implemented using Verilog HDL, successfully simulated using Synopsys VCS, and verified using Synopsys DVE.
+Thus, the 4-bit Serial-In Parallel-Out shift register was successfully designed and implemented using Verilog HDL. Its shifting operation was simulated using Synopsys VCS and verified through waveform analysis in Synopsys DVE.
 
